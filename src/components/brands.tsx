@@ -189,6 +189,7 @@ export function Brands({ n, act }: Props) {
             ))}
           </ol>
           {r.receivedByBrandAt &&
+            !r.settlement?.resolution &&
             ["diterima_merek", "selesai"].includes(r.status) && (
               <div className="inline-form">
                 <label className="grow">
@@ -279,7 +280,7 @@ export function Brands({ n, act }: Props) {
           {r.settlement?.resolution && (
             <p>
               Penyelesaian: {label(r.settlement.status).toLowerCase()} —{" "}
-              {r.settlement.resolution}
+              {r.settlement.resolution} · keputusan final
             </p>
           )}
         </section>

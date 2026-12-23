@@ -148,6 +148,20 @@ describe("Audit integritas operasi", () => {
     );
     expect(fixed.returns[70].settlement?.status).toBe("ditolak");
   });
+  it("keputusan sengketa final dan tidak tertimpa gugatan baru", () => {
+    let n = seedNetwork(now);
+    const id = n.returns[0].id;
+    n.returns[0].receivedByBrandAt = at;
+    const gugat = { type: "dispute", id, reason: "Rusak", photos: ["a.jpg"] };
+    n = applyAction(n, gugat, now);
+    n = applyAction(
+      n,
+      { type: "resolve", id, outcome: "ditolak", reason: "Bukti merek kuat" },
+      now,
+    );
+    expect(() => applyAction(n, gugat, now)).toThrow("final");
+    expect(n.returns[0].settlement?.resolution).toBe("Bukti merek kuat");
+  });
   it("sengketa insiden yang selesai tidak memblokir batch", () => {
     let n = seedNetwork(now);
     n.returns = [queued()];

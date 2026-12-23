@@ -135,6 +135,8 @@ export function dispute(
   p: CostParameters,
   at: string,
 ): ReturnRecord {
+  if (r.settlement?.resolution)
+    throw Error("Keputusan sengketa sudah final dan tidak dapat digugat lagi.");
   if (!r.receivedByBrandAt)
     throw Error("Gugatan pemeriksaan dibuka setelah merek menerima barang.");
   if (timestamp(at) < timestamp(r.receivedByBrandAt))

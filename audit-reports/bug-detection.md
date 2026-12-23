@@ -37,10 +37,10 @@ Dibaca penuh: `src/domain`, `src/server`, `src/workers`, `src/config`, API, selu
 
 Riwayat git tidak menunjukkan versi yang bebas dari bug ini, jadi tidak ada yang dicatat sebagai regresi.
 
-## 5. Kemungkinan bug, perlu keputusan pemilik
+## 5. Keputusan aturan (selesai)
 
-- **PB-001, sengketa dapat dibuka ulang.** Retur yang sengketanya sudah diputus dapat digugat lagi selama batas hari gugatan belum lewat, dan keputusan lama tertimpa. Perilaku ini terbukti, tetapi aturan status memang mengizinkan `selesai → sengketa`. Tentukan apakah keputusan sengketa bersifat final.
-- **PB-002, "Penyelesaian historis" di dasbor** ikut menghitung sengketa yang sudah diputus. Simulator mengecualikannya. Tentukan definisi yang diinginkan.
+- **PB-001, sengketa dapat dibuka ulang. Selesai:** keputusan sengketa kini final. Dulu retur yang sudah diputus dapat digugat lagi selama batas hari gugatan belum lewat, dan keputusan lama tertimpa. Sekarang `dispute` menolaknya dan formulir gugatan disembunyikan. Retur yang selesai tanpa sengketa tetap dapat digugat dalam batas hari.
+- **PB-002, "Penyelesaian historis" di dasbor. Selesai:** retur yang pernah bersengketa tidak lagi dihitung, sama seperti di simulator.
 
 ## 6. Kandidat yang ditolak
 
@@ -61,4 +61,4 @@ BUG-001, 006, dan 008 diuji di `tests/audit.test.ts`. BUG-002, 003, 004, 005, 00
 
 ## 9. Tindak lanjut
 
-Putuskan PB-001 dan PB-002. Setelah itu tambahkan tes untuk aturan yang dipilih.
+PB-001 dan PB-002 sudah diterapkan. Tes regresinya ada di `tests/audit.test.ts` dan `tests/e2e/app.spec.ts`, dan gagal pada kode sebelumnya.

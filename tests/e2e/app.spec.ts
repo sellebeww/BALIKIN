@@ -174,6 +174,10 @@ test("S1–S7, ekspor CSV, Monte Carlo worker dan pembatalan", async ({
   expect((await download).suggestedFilename()).toContain("S1");
   await page.getByRole("button", { name: "Jalankan Monte Carlo" }).click();
   await expect(page.locator(".mc-result")).toBeVisible({ timeout: 60000 });
+  // Worker kedua tidak menerima tugas, supaya tidak selesai sebelum dibatalkan.
+  await page.evaluate(() => {
+    Worker.prototype.postMessage = () => {};
+  });
   await page.getByRole("button", { name: "Jalankan Monte Carlo" }).click();
   await page.getByRole("button", { name: "Batalkan perhitungan" }).click();
   await expect(
@@ -223,6 +227,38 @@ test("dasbor mengikuti cut-off tersimpan dan merapikan rerata pecahan", async ({
   const metrics = page.locator(".metrics").first();
   await expect(metrics).toContainText("42,3 retur");
   await expect(metrics).not.toContainText(/\d\.\d{4}/);
+});
+test("retur dengan keputusan sengketa tidak bisa digugat lagi", async ({
+  page,
+}) => {
+  const id = "RT-0001";
+  await patchNetwork(page, (n) => {
+    n.returns.find((r) => r.id === id)!.settlement!.resolution =
+      "Bukti merek kuat";
+  });
+  await page.goto("/aplikasi?page=1");
+  await page.getByLabel("Cari retur").fill(id);
+  await page.getByRole("button", { name: "Detail", exact: true }).click();
+  await expect(page.getByText("keputusan final")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Gugat keputusan" }),
+  ).toHaveCount(0);
+});
+test("penyelesaian historis mengecualikan retur yang bersengketa", async ({
+  page,
+}) => {
+  await patchNetwork(page, (n) => {
+    n.returns = n.returns.filter((r) => r.settlement?.completedAt).slice(0, 2);
+    n.returns.forEach((r, i) => {
+      r.approvedAt = "2026-10-01T03:00:00.000Z";
+      r.settlement!.completedAt = `2026-10-${i ? 31 : 11}T03:00:00.000Z`;
+    });
+    n.returns[1].settlement!.resolution = "Refund disepakati";
+  });
+  await page.goto("/aplikasi");
+  await expect(
+    page.locator(".metric").filter({ hasText: "Penyelesaian historis" }),
+  ).toContainText("historis10 hari");
 });
 test("sensitivitas upah memakai jadwal yang dipilih", async ({ page }) => {
   await page.goto("/aplikasi?page=5");

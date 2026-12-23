@@ -10,9 +10,9 @@ BALIKIN adalah prototipe sandbox. Semua data sintetis dan semua biaya adalah asu
 | --- | --- | --- |
 | Tipe TypeScript | `npm run check` | Lulus |
 | Format kode | `npm run format:check` | Lulus |
-| Aturan biaya, batch, operasi, simulator, dan penyimpanan | `npm test` | 57 tes lulus, 28 di antaranya regresi audit |
+| Aturan biaya, batch, operasi, simulator, dan penyimpanan | `npm test` | 58 tes lulus, 29 di antaranya regresi audit |
 | Build produksi | `npm run build` | Lulus |
-| Tujuh layar, alur retur penuh, sengketa, simulator, formulir, tampilan ponsel 390 px, dan validasi API | `npm run test:e2e` | 14 tes lulus di Chrome (macOS) |
+| Tujuh layar, alur retur penuh, sengketa, simulator, formulir, tampilan ponsel 390 px, dan validasi API | `npm run test:e2e` | 16 tes lulus di Chrome (macOS) |
 | Kerentanan dependensi | `npm audit` | 0 kerentanan diketahui, rincian di [SECURITY-NOTES.md](SECURITY-NOTES.md) |
 | Angka model biaya | `npm run report` | Sama dengan tabel berikut |
 

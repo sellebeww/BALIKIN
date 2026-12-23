@@ -30,7 +30,8 @@ export function Dashboard({
       (r) => !["selesai", "ditolak_merek", "qr_kedaluwarsa"].includes(r.status),
     ),
     completed = n.returns.filter(
-      (r) => r.settlement?.completedAt && r.approvedAt,
+      (r) =>
+        r.settlement?.completedAt && !r.settlement.resolution && r.approvedAt,
     ),
     days = completed.map(
       (r) =>
@@ -246,7 +247,7 @@ export function Dashboard({
         <Metric
           title="Penyelesaian historis"
           value={`${num(days.length ? days.reduce((a, b) => a + b, 0) / days.length : 0)} hari`}
-          detail={`P90 ${num(percentile(days, 0.9))} hari · data demo`}
+          detail={`P90 ${num(percentile(days, 0.9))} hari · sengketa dikecualikan`}
         />
         <Metric
           title="Layak jual kembali"
