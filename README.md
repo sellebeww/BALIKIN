@@ -20,7 +20,16 @@ BALIKIN adalah prototipe untuk menguji satu pertanyaan: **kapan retur bersama le
 - **Profil perusahaan** di `/`: pengenalan BALIKIN, cara kerja, keunggulan, dan peran pengguna.
 - **Aplikasi demo** di `/aplikasi`: ruang kerja dengan tujuh layar untuk menjalankan alur retur dan mengukur biayanya.
 
-Semua data adalah data sintetis dan semua biaya adalah asumsi (mode sandbox), jadi hasilnya bukan bukti kelayakan bisnis.
+> **Semua data di proyek ini sintetis.** Merek, pembeli, pesanan, dan retur dibuat untuk demo, semua biaya adalah asumsi, dan tidak ada transaksi nyata. Hasilnya bukan bukti kelayakan bisnis.
+
+## Batasan
+
+- Mode sandbox: tidak ada login, pembayaran, atau integrasi kurir. Semua peran terbuka untuk dicoba.
+- QR dan foto bukti hanya simulasi, tanpa kamera dan tanpa unggahan berkas.
+- Data demo di Vercel bersifat sementara dan dapat kembali ke data awal.
+- Dengan asumsi awal (42 retur per minggu), model belum hemat untuk semua merek. Ambangnya 55 retur per minggu.
+
+Rincian yang sudah dan belum diperiksa ada di [Status verifikasi](docs/VERIFIKASI.md).
 
 ## Tampilan
 
@@ -42,8 +51,8 @@ Semua data adalah data sintetis dan semua biaya adalah asumsi (mode sandbox), ja
 | --- | --- |
 | Dasbor jaringan | Kepadatan, biaya per retur, titik impas, dan kesehatan ekonomi tiap merek. |
 | Portal merek | Atur kebijakan retur, setujui pengajuan, putuskan sengketa, pantau biaya per barang. |
-| Portal pembeli | Ajukan retur, dapatkan QR serah terima, lacak status. |
-| Titik penerimaan | Terima barang lewat QR, foto bukti, pemeriksaan standar, dan sengketa. |
+| Portal pembeli | Ajukan retur, dapatkan QR serah terima (simulasi), lacak status. |
+| Titik penerimaan | Terima barang lewat kode QR dan nama berkas foto (simulasi), pemeriksaan standar, dan sengketa. |
 | Perencana batch | Gabungkan retur per merek ke satu perjalanan pulang sesuai jadwal dan kapasitas. |
 | Simulator biaya | Skenario S1–S7, analisis sensitivitas, Monte Carlo, dan ekspor CSV. |
 | Evaluasi model | Perbandingan biaya kurir individual, titik milik merek, dan BALIKIN. |
@@ -63,7 +72,7 @@ Buka <http://127.0.0.1:3000> untuk profil dan <http://127.0.0.1:3000/aplikasi> u
 | --- | --- |
 | `npm run build` lalu `npm start` | Build dan jalankan versi produksi. |
 | `npm test` | Tes unit (Vitest). |
-| `npm run test:e2e` | Tes browser (Playwright, memakai Google Chrome yang terpasang). |
+| `npm run test:e2e` | Tes browser (Playwright, memakai Google Chrome di macOS). Di sistem lain, jalankan dulu `npx playwright install chromium`. |
 | `npm run check` | Type-check TypeScript. |
 | `npm run format` / `npm run format:check` | Format kode dengan Prettier. |
 | `npm run report` | Cetak ringkasan angka model biaya di terminal. |
@@ -80,7 +89,7 @@ src/
   config/         Asumsi biaya dan operasi (ganti dengan data nyata)
 tests/            Tes unit dan tes browser (e2e/)
 scripts/          Skrip laporan model biaya
-docs/             Screenshot untuk README
+docs/             Status verifikasi, catatan keamanan, dan screenshot
 ```
 
 ## Data
@@ -93,4 +102,4 @@ Next.js, React, TypeScript, Tailwind CSS, Zod, dan Lucide.
 
 ## Lisensi
 
-© 2026 Vassel Goleyu. All rights reserved. Lihat [LICENSE](LICENSE).
+© 2026 Vassel Goleyu. All rights reserved. Kode dapat dilihat, tetapi ini bukan proyek open source: penyalinan, perubahan, distribusi, atau penggunaan perlu izin tertulis. Lihat [LICENSE](LICENSE).

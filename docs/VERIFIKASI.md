@@ -1,8 +1,58 @@
-# Audit BALIKIN — 18 Oktober 2026
+# Status verifikasi BALIKIN
 
-Cakupan: semua modul domain, alur API/JSON, tujuh layar, biaya dan simulasi, ketahanan input, serta penggunaan desktop/ponsel. Perbaikan dilakukan pada aplikasi lokal; data operasional yang ada dipertahankan. Pengujian browser menggunakan direktori data sementara sendiri.
+Dokumen ini memisahkan apa yang sudah diverifikasi dari apa yang belum. Pemeriksaan terakhir: 23 Desember 2026. Riwayat audit 18 Oktober 2026 ada di bagian akhir.
 
-## Temuan yang diperbaiki
+BALIKIN adalah prototipe sandbox. Semua data sintetis dan semua biaya adalah asumsi, jadi hasil di bawah membuktikan perilaku kode, bukan kelayakan bisnis.
+
+## Sudah diverifikasi
+
+| Yang diperiksa | Perintah | Hasil |
+| --- | --- | --- |
+| Tipe TypeScript | `npm run check` | Lulus |
+| Format kode | `npm run format:check` | Lulus |
+| Aturan biaya, batch, operasi, simulator, dan penyimpanan | `npm test` | 54 tes lulus, 25 di antaranya regresi audit |
+| Build produksi | `npm run build` | Lulus |
+| Tujuh layar, alur retur penuh, sengketa, simulator, tampilan ponsel 390 px, dan validasi API | `npm run test:e2e` | 8 tes lulus di Chrome (macOS) dan Chromium (Linux) |
+| Kerentanan dependensi | `npm audit` | 0 kerentanan diketahui, rincian di [SECURITY-NOTES.md](SECURITY-NOTES.md) |
+| Angka model biaya | `npm run report` | Sama dengan tabel berikut |
+
+### Angka model dengan asumsi awal
+
+| Ukuran | Hasil |
+| --- | --- |
+| Proyeksi biaya pada 42 retur per minggu | Rp27.344 per retur |
+| Volume pertama agar semua merek hemat | 55 retur per minggu |
+| Simulasi 4 minggu, seed 42 | Rp29.067 per retur |
+| Durasi selesai, seed 42 | rata-rata 4,94 hari, P90 6,26 hari |
+| Skenario promo | antrean 118 barang, P90 11,14 hari |
+| Monte Carlo 200 putaran, P5 sampai P95 | Rp26.960 sampai Rp34.709 |
+
+**Kesimpulan: NO-GO untuk operasional nyata pada kepadatan awal.** Volume asumsi 42 retur per minggu masih di bawah ambang 55.
+
+## Belum diverifikasi
+
+- Kelayakan bisnis. Biaya, volume, risiko, jam buka, dan waktu transit belum dikalibrasi dengan data lapangan.
+- Browser selain Chrome dan Chromium, serta perangkat fisik.
+- Aksesibilitas oleh auditor bersertifikat.
+- Beban produksi dan penggunaan oleh banyak pengguna.
+- Kebebasan dari semua bug. Tes hanya mencakup kasus yang ditulis.
+
+## Batas yang diketahui
+
+- Tidak ada autentikasi atau pemisahan hak akses. Semua peran terbuka di demo.
+- Tidak ada pembayaran, integrasi kurir, pemindaian QR lewat kamera, atau unggahan foto. QR dan foto hanya simulasi.
+- Data JSON hanya cocok untuk satu proses Node. Di Vercel datanya sementara.
+- Sengketa di simulator tidak memiliki durasi penyelesaian acak.
+- Estimasi biaya berjalan bukan catatan historis: komponen selain batch memakai asumsi terkini.
+- Belum ada penjadwal otomatis untuk retur kedaluwarsa.
+
+Prioritas berikutnya adalah kalibrasi dengan data lapangan.
+
+## Riwayat audit 18 Oktober 2026
+
+Cakupan: semua modul domain, alur API dan JSON, tujuh layar, biaya dan simulasi, ketahanan input, serta penggunaan desktop dan ponsel.
+
+### Temuan yang diperbaiki
 
 | Temuan | Dampak sebelum perbaikan | Perbaikan dan bukti regresi |
 | --- | --- | --- |
@@ -19,13 +69,13 @@ Cakupan: semua modul domain, alur API/JSON, tujuh layar, biaya dan simulasi, ket
 | Kerugian hilang selalu diberi label rusak | Metrik insiden tidak sesuai parameter | Kejadian hilang/rusak dibedakan; semua sengketa terbuka tidak dihitung selesai |
 | Ekor antrean BALIKIN menaikkan biaya toko pembanding | Mode pembanding tampak lebih mahal secara tidak adil | Horizon biaya toko tetap sama dengan periode permintaan; ekor hanya ditagihkan pada jaringan |
 | Monte Carlo mengunci thread UI dan hasil lama bisa tertinggal | Navigasi macet atau angka tidak cocok dengan input terbaru | Web Worker, progres, batal, terminasi pada pergantian input/layar |
-| Hasil tanpa retur terlihat seperti Rp0 | Salah dibaca sebagai gratis/efisien | Rasio/rentang tidak terdefinisi ditampilkan “—”; putaran kosong dihitung |
+| Hasil tanpa retur terlihat seperti Rp0 | Salah dibaca sebagai gratis/efisien | Rasio/rentang tidak terdefinisi ditampilkan sebagai tanda strip; putaran kosong dihitung |
 | Query halaman pecahan dan input volume pecahan | Pilihan halaman/array alokasi tidak valid | Query integer tervalidasi, volume UI dibulatkan, fungsi domain menolak input invalid |
 | Mutasi tab ganda dan payload buruk | Penimpaan atau pesan galat membingungkan | Antrean tahan hot reload, versi optimistis HTTP 409, refresh tanpa replay, validasi ukuran/JSON/origin |
 | JSON valid secara sintaks tetapi bentuk rusak | UI gagal jauh setelah membaca data | Skema lengkap saat baca; data rusak tidak diam-diam diganti seed |
 | Kode UI satu berkas panjang | Sulit memelihara tiap alur | Komponen per layar, helper bersama, format konsisten dan impor dirapikan |
 
-## Peningkatan penggunaan
+### Peningkatan penggunaan
 
 - Cari retur berdasarkan kode, pesanan, barang, atau merek; filter status dan paginasi.
 - Biaya kini setiap merek dapat diedit untuk kalibrasi pembanding.
@@ -35,23 +85,6 @@ Cakupan: semua modul domain, alur API/JSON, tujuh layar, biaya dan simulasi, ket
 - Kontras teks pendukung diperbaiki; tata letak ponsel diperiksa pada lebar 390 px.
 - Estimasi operasi menggunakan ongkos batch yang telah dicatat, bukan menghitung ulang tarif lama saat asumsi angkut berubah.
 
-## Gerbang verifikasi
+### Dependensi
 
-- **54 tes Vitest lulus**, termasuk 25 kasus regresi audit, aturan domain/ekonomi, persistensi, konflik penulisan, serta alur operasi penuh.
-- **TypeScript lulus** untuk seluruh aplikasi dan tes.
-- **7 tes Playwright/Chrome lulus**; data uji terisolasi, mencakup layar desktop dan ponsel.
-- **Build produksi Next.js dengan Webpack lulus.** Satu tes Chrome tambahan pada server produksi juga lulus untuk S1–S7, CSV, worker Monte Carlo, dan pembatalan.
-- **Prettier lulus** untuk seluruh kode, tes, dan konfigurasi.
-- **npm audit: 0 kerentanan diketahui**, termasuk dependensi produksi dan pengembangan setelah pembaruan Vitest ke 4.1.12.
-
-Audit awal seluruh dependensi menemukan tiga entri advisori (dua kritis, satu moderat) pada Vitest lama, tinypool, dan mocker. Pembaruan mengikuti perbaikan yang tersedia untuk [mocker](https://github.com/advisories/GHSA-82fw-gwwq-j7x9), [tinypool worker options](https://github.com/advisories/GHSA-5gmw-xhrv-c9v3), dan [tinypool run options](https://github.com/advisories/GHSA-85c8-ppgw-ccpr). Pengujian ulang 54 tes setelah pembaruan tetap lulus. Audit ini tidak menyatakan perangkat lunak bebas dari semua bug atau menggantikan pengujian lapangan.
-
-## Hasil bisnis setelah koreksi
-
-Proyeksi awal tetap Rp27.344 per retur pada 42 retur/minggu; ambang pertama agar seluruh merek hemat tetap 55 retur/minggu. Simulasi seed 42 kini menghasilkan 184 retur, 183 selesai, satu sengketa, biaya Rp29.067, durasi selesai rata-rata 4,94 hari, dan P90 6,26 hari. Promo menghasilkan antrean 118 barang dan P90 11,14 hari. Monte Carlo P5–P95 Rp26.960–Rp34.709.
-
-**NO-GO untuk operasional nyata pada asumsi kepadatan awal tetap berlaku.** Koreksi kode meningkatkan ketepatan perhitungan, bukan membuktikan model usaha layak.
-
-## Batas tersisa
-
-JSON hanya untuk satu proses Node lokal; tanpa autentikasi/isolasi hak akses, pembayaran, kurir, kamera QR atau foto sungguhan. Simulasi memakai asumsi kedatangan, jam buka, mutu, probabilitas risiko, dan transit tetap. Sengketa tidak memiliki durasi resolusi stokastik. Estimasi biaya berjalan bukan ledger historis: komponen non-batch masih memakai asumsi terkini. Belum ada scheduler otomatis kedaluwarsa, pengujian semua browser/perangkat, audit aksesibilitas bersertifikat, atau pengujian beban produksi. Prioritas berikutnya adalah kalibrasi data lapangan, bukan integrasi pembayaran.
+Audit awal seluruh dependensi menemukan tiga entri advisori (dua kritis, satu moderat) pada Vitest lama, tinypool, dan mocker. Pembaruan mengikuti perbaikan yang tersedia untuk [mocker](https://github.com/advisories/GHSA-82fw-gwwq-j7x9), [tinypool worker options](https://github.com/advisories/GHSA-5gmw-xhrv-c9v3), dan [tinypool run options](https://github.com/advisories/GHSA-85c8-ppgw-ccpr).
