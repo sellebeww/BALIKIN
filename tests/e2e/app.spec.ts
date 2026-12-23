@@ -188,7 +188,7 @@ test("evaluasi menerima volume pecahan tanpa crash", async ({ page }) => {
 });
 test("tampilan ponsel tidak meluber dan menu dapat ditutup", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/aplikasi");
   await expect(
@@ -200,7 +200,7 @@ test("tampilan ponsel tidak meluber dan menu dapat ditutup", async ({
     ),
   ).toBe(true);
   await page.screenshot({
-    path: "/private/tmp/balikin-mobile.png",
+    path: testInfo.outputPath("ponsel.png"),
     fullPage: true,
   });
   await page.getByRole("button", { name: "Buka navigasi" }).click();
