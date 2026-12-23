@@ -10,9 +10,9 @@ BALIKIN adalah prototipe sandbox. Semua data sintetis dan semua biaya adalah asu
 | --- | --- | --- |
 | Tipe TypeScript | `npm run check` | Lulus |
 | Format kode | `npm run format:check` | Lulus |
-| Aturan biaya, batch, operasi, simulator, dan penyimpanan | `npm test` | 54 tes lulus, 25 di antaranya regresi audit |
+| Aturan biaya, batch, operasi, simulator, dan penyimpanan | `npm test` | 57 tes lulus, 28 di antaranya regresi audit |
 | Build produksi | `npm run build` | Lulus |
-| Tujuh layar, alur retur penuh, sengketa, simulator, tampilan ponsel 390 px, dan validasi API | `npm run test:e2e` | 8 tes lulus di Chrome (macOS) dan Chromium (Linux) |
+| Tujuh layar, alur retur penuh, sengketa, simulator, formulir, tampilan ponsel 390 px, dan validasi API | `npm run test:e2e` | 14 tes lulus di Chrome (macOS) |
 | Kerentanan dependensi | `npm audit` | 0 kerentanan diketahui, rincian di [SECURITY-NOTES.md](SECURITY-NOTES.md) |
 | Angka model biaya | `npm run report` | Sama dengan tabel berikut |
 
@@ -28,6 +28,8 @@ BALIKIN adalah prototipe sandbox. Semua data sintetis dan semua biaya adalah asu
 | Monte Carlo 200 putaran, P5 sampai P95 | Rp26.960 sampai Rp34.709 |
 
 **Kesimpulan: NO-GO untuk operasional nyata pada kepadatan awal.** Volume asumsi 42 retur per minggu masih di bawah ambang 55.
+
+Laporan audit 23 Desember 2026: [pengujian](../audit-reports/testing-validation.md), [bug](../audit-reports/bug-detection.md), dan [kualitas kode](../audit-reports/code-quality.md).
 
 ## Belum diverifikasi
 
