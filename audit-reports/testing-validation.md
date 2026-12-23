@@ -86,5 +86,5 @@ Lihat [bug-detection.md](bug-detection.md).
 ## 11. Tidak dijalankan
 
 - `npm audit` (jaringan). Dependensi tidak berubah dalam audit ini. Ulangi saat registry dapat dihubungi.
-- Persentase cakupan, browser selain Chrome, perangkat fisik, dan beban banyak pengguna.
+- Persentase cakupan, perangkat fisik, dan beban banyak pengguna. Firefox dan WebKit menyusul diuji lewat CI pada hari yang sama, 16 tes lulus di masing-masing.
 - E2E pada mode dev, dan Node 22 secara lokal. Node 22 dijalankan oleh CI.

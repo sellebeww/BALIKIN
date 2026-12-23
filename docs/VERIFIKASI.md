@@ -12,7 +12,7 @@ BALIKIN adalah prototipe sandbox. Semua data sintetis dan semua biaya adalah asu
 | Format kode | `npm run format:check` | Lulus |
 | Aturan biaya, batch, operasi, simulator, dan penyimpanan | `npm test` | 58 tes lulus, 29 di antaranya regresi audit |
 | Build produksi | `npm run build` | Lulus |
-| Tujuh layar, alur retur penuh, sengketa, simulator, formulir, tampilan ponsel 390 px, dan validasi API | `npm run test:e2e` | 16 tes lulus di Chrome (macOS) |
+| Tujuh layar, alur retur penuh, sengketa, simulator, formulir, tampilan ponsel 390 px, dan validasi API | `npm run test:e2e` | 16 tes lulus di Chrome (macOS), serta di Chromium, Firefox, dan WebKit (CI Ubuntu) |
 | Kerentanan dependensi | `npm audit` | 0 kerentanan diketahui, rincian di [SECURITY-NOTES.md](SECURITY-NOTES.md) |
 | Angka model biaya | `npm run report` | Sama dengan tabel berikut |
 
@@ -34,7 +34,8 @@ Laporan audit 23 Desember 2026: [pengujian](../audit-reports/testing-validation.
 ## Belum diverifikasi
 
 - Kelayakan bisnis. Biaya, volume, risiko, jam buka, dan waktu transit belum dikalibrasi dengan data lapangan.
-- Browser selain Chrome dan Chromium, serta perangkat fisik.
+- Perangkat fisik dan Safari asli. WebKit di CI mendekati Safari, tetapi tidak sama persis.
+- Persentase cakupan tes.
 - Aksesibilitas oleh auditor bersertifikat.
 - Beban produksi dan penggunaan oleh banyak pengguna.
 - Kebebasan dari semua bug. Tes hanya mencakup kasus yang ditulis.
