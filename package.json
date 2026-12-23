@@ -11,7 +11,7 @@
     "test": "vitest run",
     "check": "tsc --noEmit",
     "report": "node --import tsx scripts/report.ts",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=chromium",
     "format": "prettier --write src tests scripts *.ts *.mjs",
     "format:check": "prettier --check src tests scripts *.ts *.mjs"
   },

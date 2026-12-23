@@ -4,7 +4,7 @@ Tanggal: 23 Desember 2026. Dasar: commit `21066ad`. Mode: ASSESS_AND_ADD_TESTS. 
 
 ## 1. Ringkasan
 
-- Suite dapat dipercaya untuk aturan operasi, biaya, simulator, dan alur utama. Tidak ditemukan tes yang hasilnya berubah-ubah.
+- Suite dapat dipercaya untuk aturan operasi, biaya, simulator, dan alur utama. Satu tes yang hasilnya bergantung kecepatan mesin (pembatalan Monte Carlo) ditemukan belakangan dan sudah diperbaiki.
 - Sebelum perbaikan: 54 tes unit dan 8 tes e2e lulus. Sesudah: 57 tes unit dan 14 tes e2e lulus.
 - Celah terbesar ada pada masukan API yang tidak rapi dan interaksi formulir. Celah itu menyembunyikan 11 bug, semuanya kini diperbaiki (lihat [bug-detection.md](bug-detection.md)).
 - Kesiapan: layak rilis sebagai demo sandbox. Ini bukan penilaian untuk operasional nyata.
