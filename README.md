@@ -73,6 +73,8 @@ Buka <http://127.0.0.1:3000> untuk profil dan <http://127.0.0.1:3000/aplikasi> u
 | `npm run build` lalu `npm start` | Build dan jalankan versi produksi. |
 | `npm test` | Tes unit (Vitest). |
 | `npm run test:e2e` | Tes browser (Playwright, memakai Google Chrome di macOS). Di sistem lain, jalankan dulu `npx playwright install chromium`. CI juga menjalankannya di Firefox dan WebKit. |
+| `npm run test:coverage` | Tes unit beserta persentase cakupan. |
+| `npm run lint` | Periksa kode dengan ESLint, termasuk aturan hook React. |
 | `npm run check` | Type-check TypeScript. |
 | `npm run format` / `npm run format:check` | Format kode dengan Prettier. |
 | `npm run report` | Cetak ringkasan angka model biaya di terminal. |

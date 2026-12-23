@@ -4,6 +4,7 @@ node_modules/
 data/network.json
 data/*.tmp
 test-results/
+coverage/
 playwright-report/
 .DS_Store
 .env*

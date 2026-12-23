@@ -13,7 +13,7 @@ Tanggal: 23 Desember 2026. Dasar: commit `21066ad`. Mode: ASSESS_AND_ADD_TESTS. 
 
 Next.js 16.5.3 (webpack), React 19, TypeScript 5 strict, Zod 4, Vitest 4.1.12, Playwright 1.64. Lokal: Node 25.2.1, npm 11.6.2, macOS dengan Google Chrome. CI: Node 22 (`.nvmrc`), Ubuntu, Chromium.
 
-CI menjalankan `npm ci`, `check`, `format:check`, `test`, `build`, lalu e2e pada build produksi. Isinya cocok dengan skrip dan README. CI tidak memiliki linter, ambang cakupan, atau pemindaian dependensi.
+CI menjalankan `npm ci`, `check`, `format:check`, `test`, `build`, lalu e2e pada build produksi. Isinya cocok dengan skrip dan README. Linter dan laporan cakupan ditambahkan ke CI setelah audit. CI belum memiliki ambang cakupan atau pemindaian dependensi.
 
 ## 3. Penerapan dan inventaris
 
@@ -48,7 +48,7 @@ CI menjalankan `npm ci`, `check`, `format:check`, `test`, `build`, lalu e2e pada
 
 ## 6. Cakupan berbasis risiko
 
-Persentase cakupan **tidak diukur**: alat cakupan tidak terpasang di proyek dan registry npm tidak dapat dihubungi. Penilaian berikut dari pembacaan kode dan tes.
+Cakupan tes unit pada domain, penyimpanan, dan API diukur setelah audit: 96,7% statement dan 90,0% cabang. Sebelum tes tambahan, angkanya 83,4% dan 76,9%. Penilaian berikut dari pembacaan kode dan tes.
 
 | Perilaku kritis | Sebelum | Sekarang |
 | --- | --- | --- |
@@ -57,8 +57,8 @@ Persentase cakupan **tidak diukur**: alat cakupan tidak terpasang di proyek dan 
 | Origin, ukuran, tipe konten, versi | Baik | Ditambah `Origin: null` |
 | Formulir setelah konflik versi | Tidak ada | Ada |
 | Konsistensi grafik sensitivitas | Tidak ada | Ada untuk sumbu upah |
-| Kegagalan tulis disk dan balasan 500 | Tidak ada | Masih tidak ada |
-| Aksi `expire` dan `reject` lewat `applyAction` | Tidak ada | Masih tidak ada |
+| Penyimpanan rusak dan balasan 500 | Tidak ada | Ada. Kegagalan tulis disk belum diuji |
+| Aksi `expire` dan `reject` lewat `applyAction` | Tidak ada | Ada |
 
 ## 7. Regresi
 
@@ -69,9 +69,9 @@ Temuan audit Oktober punya tes regresi di `tests/audit.test.ts` dan semuanya lul
 | ID | Tingkat | Temuan | Rekomendasi |
 | --- | --- | --- | --- |
 | TV-001 | Sedang | Interaksi formulir kurang teruji | Selesai, enam tes e2e baru |
-| TV-002 | Rendah | Cakupan tidak terukur | Tambahkan `@vitest/coverage-v8` bila dibutuhkan, tanpa mengejar persentase |
+| TV-002 | Rendah | Cakupan tidak terukur | Selesai, `npm run test:coverage` |
 | TV-003 | Rendah | CI tidak memeriksa advisori dependensi | Pertimbangkan `npm audit` terjadwal |
-| TV-004 | Rendah | `expire`, `reject`, dan galat disk belum diuji | Tambahkan saat bagian itu diubah |
+| TV-004 | Rendah | `expire`, `reject`, dan galat disk belum diuji | Selesai, kecuali kegagalan tulis disk |
 
 ## 9. Perubahan
 
@@ -85,6 +85,6 @@ Lihat [bug-detection.md](bug-detection.md).
 
 ## 11. Tidak dijalankan
 
-- `npm audit` (jaringan). Dependensi tidak berubah dalam audit ini. Ulangi saat registry dapat dihubungi.
-- Persentase cakupan, perangkat fisik, dan beban banyak pengguna. Firefox dan WebKit menyusul diuji lewat CI pada hari yang sama, 16 tes lulus di masing-masing.
+- `npm audit` sempat gagal karena jaringan. Setelah audit dijalankan ulang: 0 kerentanan diketahui.
+- Perangkat fisik dan beban banyak pengguna. Firefox dan WebKit menyusul diuji lewat CI pada hari yang sama, 16 tes lulus di masing-masing.
 - E2E pada mode dev, dan Node 22 secara lokal. Node 22 dijalankan oleh CI.

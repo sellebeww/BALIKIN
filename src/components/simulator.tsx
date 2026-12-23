@@ -9,7 +9,7 @@ import { runScenario, scenarios } from "@/domain/scenarios";
 import type { SimOptions } from "@/domain/simulator";
 import type { CostParameters } from "@/domain/types";
 import { AlertTriangle, ArrowUpRight, Check, RefreshCw } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { LineChart } from "./charts";
 import { Metric, money, num, type Props } from "./shared";
 import { useMonteCarlo } from "./use-monte-carlo";
@@ -90,7 +90,11 @@ function Means({ n, act }: Props) {
 }
 function Parameters({ n, act }: Props) {
   const [draft, setDraft] = useState<CostParameters>(n.parameters);
-  useEffect(() => setDraft(n.parameters), [n.parameters]);
+  const [saved, setSaved] = useState(n.parameters);
+  if (saved !== n.parameters) {
+    setSaved(n.parameters);
+    setDraft(n.parameters);
+  }
   return (
     <details className="panel parameters">
       <summary>
@@ -172,21 +176,18 @@ export function Simulator({ n, act }: Props) {
       [scenario, n, options],
     ),
     s = run.result;
+  const activeBrands = useMemo(
+    () => n.brands.filter((b) => b.id !== run.options.leaveBrand),
+    [n, run.options.leaveBrand],
+  );
   const density = useMemo(
-    () =>
-      breakEvenDensity(
-        n.brands.filter((b) => b.id !== run.options.leaveBrand),
-        n.parameters,
-        1000,
-        options.schedules,
-      ),
-    [n, options.schedules, run.options.leaveBrand],
+    () => breakEvenDensity(activeBrands, n.parameters, 1000, options.schedules),
+    [activeBrands, n, options.schedules],
   );
   const mcTask = useMonteCarlo(n.brands, n.parameters, run.options),
     mc = mcTask.result,
     calculating = mcTask.busy;
-  const activeBrands = n.brands.filter((b) => b.id !== run.options.leaveBrand),
-    assessment = economicAssessment(s.costs, activeBrands);
+  const assessment = economicAssessment(s.costs, activeBrands);
   const natural = Math.max(
     1,
     Math.round(activeBrands.reduce((sum, b) => sum + b.weeklyMean, 0)),
@@ -245,7 +246,7 @@ export function Simulator({ n, act }: Props) {
           .perReturn ?? 0,
       ],
     }));
-  }, [axis, n, options.schedules, run.options.leaveBrand]);
+  }, [axis, n, options.schedules, activeBrands, natural]);
   return (
     <>
       <div className="scenario-grid">

@@ -1,9 +1,11 @@
 "use client";
 import { runningCost } from "@/domain/running-cost";
 import { Clock } from "lucide-react";
+import { useState } from "react";
 import { Badge, date, Empty, Metric, money, num, type Props } from "./shared";
 export function Batches({ n, act }: Props) {
-  const running = runningCost(n, Date.now()),
+  const [now] = useState(Date.now);
+  const running = runningCost(n, now),
     weeks = running.weeks;
   return (
     <>

@@ -355,6 +355,7 @@ export function monteCarlo(
   p: CostParameters,
   o: SimOptions,
   runs = 200,
+  onProgress?: (done: number) => void,
 ) {
   if (!Number.isInteger(runs) || runs < 1 || runs > 1000)
     throw Error("Jumlah putaran tidak valid.");
@@ -364,6 +365,7 @@ export function monteCarlo(
       simulate(brands, p, { ...o, seed: o.seed + i * 7919 }),
     );
     if (cost !== null) costs.push(cost);
+    onProgress?.(i + 1);
   }
   return summarizeMonteCarlo(costs, runs);
 }

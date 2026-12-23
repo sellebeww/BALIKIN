@@ -3,22 +3,23 @@ import type { Decision } from "@/domain/types";
 import { ScanLine } from "lucide-react";
 import { useState } from "react";
 import { label, ReturnTable, type Props } from "./shared";
+const initialCheck: Record<string, boolean> = {
+  label_ada: true,
+  bekas_pakai: false,
+  noda: false,
+  kerusakan: false,
+  kelengkapan: true,
+  bau: false,
+  sol_bersih: true,
+  ritsleting_utuh: true,
+};
 export function Operator({ n, act }: Props) {
   const [qr, setQr] = useState(""),
     [item, setItem] = useState(""),
     [selected, setSelected] = useState(""),
     [photos, setPhotos] = useState("depan.jpg, belakang.jpg"),
     [decision, setDecision] = useState<Decision>("layak_jual"),
-    [check, setCheck] = useState<Record<string, boolean>>({
-      label_ada: true,
-      bekas_pakai: false,
-      noda: false,
-      kerusakan: false,
-      kelengkapan: true,
-      bau: false,
-      sol_bersih: true,
-      ritsleting_utuh: true,
-    });
+    [check, setCheck] = useState(initialCheck);
   const r = n.returns.find(
     (r) =>
       r.id === selected &&
@@ -131,16 +132,7 @@ export function Operator({ n, act }: Props) {
                       setSelected(x.id);
                       setDecision("layak_jual");
                       setPhotos("depan.jpg, belakang.jpg");
-                      setCheck({
-                        label_ada: true,
-                        bekas_pakai: false,
-                        noda: false,
-                        kerusakan: false,
-                        kelengkapan: true,
-                        bau: false,
-                        sol_bersih: true,
-                        ritsleting_utuh: true,
-                      });
+                      setCheck(initialCheck);
                     }}
                   >
                     Periksa

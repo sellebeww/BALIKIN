@@ -447,3 +447,17 @@ test("profil perusahaan dan aplikasi saling terhubung", async ({ page }) => {
   await expect(page).toHaveURL(/\/$/);
   expect(errors).toEqual([]);
 });
+test("parameter tersimpan tetap tampil di formulir simulator", async ({
+  page,
+}) => {
+  await page.goto("/aplikasi?page=5");
+  await page.locator("details.parameters summary").click();
+  const wage = page.getByLabel("Upah / menit (Rp)");
+  await wage.fill("777");
+  const n = await mutation(page, () =>
+    page.getByRole("button", { name: "Simpan parameter" }).click(),
+  );
+  expect(n.parameters.wagePerMinute).toBe(777);
+  await expect(wage).toBeVisible();
+  await expect(wage).toHaveValue("777");
+});
