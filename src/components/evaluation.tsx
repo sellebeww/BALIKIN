@@ -8,14 +8,17 @@ import {
 } from "@/domain/cost";
 import type { Network } from "@/domain/types";
 import { Scale } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { LineChart } from "./charts";
 import { Metric, money, num } from "./shared";
+const clamp = (value: string) =>
+  Math.min(1000, Math.max(5, Math.round(Number(value)) || 5));
 export function Evaluation({ n }: { n: Network }) {
   const [volume, setVolume] = useState(42),
+    [typed, setTyped] = useState<string | null>(null),
     [limit, setLimit] = useState(200);
   const natural = n.brands.reduce((s, b) => s + b.weeklyMean, 0),
-    threshold = breakEvenDensity(n.brands, n.parameters);
+    threshold = useMemo(() => breakEvenDensity(n.brands, n.parameters), [n]);
   const groups = projectedGroups(n.brands, volume, 2, n.parameters),
     project = projection(n.brands, n.parameters, volume);
   const comparison = compareModes(groups, n.brands, n.parameters),
@@ -46,20 +49,25 @@ export function Evaluation({ n }: { n: Network }) {
       ],
     };
   });
-  const crossing = (mode: 0 | 1) => {
-    for (let x = 5; x <= 1000; x++) {
-      const c = compareModes(
-        projectedGroups(n.brands, x),
-        n.brands,
-        n.parameters,
-      );
-      if (
-        projection(n.brands, n.parameters, x).perReturn! < c.modes[mode].cost!
-      )
-        return x;
-    }
-    return null;
-  };
+  const [beatsCourier, beatsStore] = useMemo(
+    () =>
+      [0, 1].map((mode) => {
+        for (let x = 5; x <= 1000; x++) {
+          const c = compareModes(
+            projectedGroups(n.brands, x),
+            n.brands,
+            n.parameters,
+          );
+          if (
+            projection(n.brands, n.parameters, x).perReturn! <
+            c.modes[mode].cost!
+          )
+            return x;
+        }
+        return null;
+      }),
+    [n],
+  );
   const modes = comparison.modes.map((m, i) =>
       i === 2 ? { ...m, cost: project.perReturn } : m,
     ),
@@ -95,15 +103,12 @@ export function Evaluation({ n }: { n: Network }) {
               type="number"
               min="5"
               max="1000"
-              value={volume}
-              onChange={(e) =>
-                setVolume(
-                  Math.min(
-                    1000,
-                    Math.max(5, Math.round(Number(e.target.value)) || 5),
-                  ),
-                )
-              }
+              value={typed ?? volume}
+              onChange={(e) => {
+                setTyped(e.target.value);
+                setVolume(clamp(e.target.value));
+              }}
+              onBlur={() => setTyped(null)}
             />
           </label>
         </div>
@@ -177,12 +182,12 @@ export function Evaluation({ n }: { n: Network }) {
         <div className="metrics secondary">
           <Metric
             title="Mulai mengungguli kurir"
-            value={`${crossing(0) ?? "Tidak ada"} retur`}
+            value={`${beatsCourier ?? "Tidak ada"} retur`}
             detail="Ambang pertama dalam pencarian 5–1.000"
           />
           <Metric
             title="Mulai mengungguli titik merek"
-            value={`${crossing(1) ?? "Tidak ada"} retur`}
+            value={`${beatsStore ?? "Tidak ada"} retur`}
             detail="Dengan alokasi biaya tetap titik merek"
           />
           <Metric
@@ -204,12 +209,9 @@ export function Evaluation({ n }: { n: Network }) {
         </h2>
         <p>
           Ambang agar semua merek lebih hemat dari biaya saat ini adalah{" "}
-          <b>
-            {breakEvenDensity(n.brands, n.parameters) ?? "belum ditemukan"}{" "}
-            retur/minggu
-          </b>
-          . Ambang ini berbeda dari perbandingan tiga mode: biaya aktual merek
-          dan biaya model pembanding bukan angka yang sama.
+          <b>{threshold ?? "belum ditemukan"} retur/minggu</b>. Ambang ini
+          berbeda dari perbandingan tiga mode: biaya aktual merek dan biaya
+          model pembanding bukan angka yang sama.
         </p>
         <p>
           Batch normal pun banyak yang kurang dari separuh kapasitas. Ini temuan

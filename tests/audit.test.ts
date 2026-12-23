@@ -9,6 +9,7 @@ import {
 } from "../src/domain/cost";
 import { csv } from "../src/domain/export";
 import { applyAction } from "../src/domain/operations";
+import { runScenario } from "../src/domain/scenarios";
 import { brands, seedNetwork } from "../src/domain/seed";
 import { monteCarlo, scheduleWork, simulate } from "../src/domain/simulator";
 import { dispute, inspect, receive, transition } from "../src/domain/state";
@@ -175,8 +176,40 @@ describe("Audit integritas operasi", () => {
     n = applyAction(n, { type: "demoOrder", id: "b1", initials: "AA" }, now);
     expect(new Set(n.orders.map((o) => o.id)).size).toBe(n.orders.length);
   });
+  it("spasi pada ID barang tidak meloloskan pengajuan retur ganda", () => {
+    let n = seedNetwork(now);
+    n = applyAction(n, { type: "demoOrder", id: "b1", initials: "AA" }, now);
+    const order = n.orders.at(-1)!,
+      submit = { type: "submit", orderId: order.id, reason: "Ukuran" };
+    n = applyAction(n, { ...submit, itemId: order.items[0] }, now);
+    expect(() =>
+      applyAction(n, { ...submit, itemId: `${order.items[0]} ` }, now),
+    ).toThrow("sudah memiliki");
+  });
+  it("spasi di sekitar kode QR diabaikan saat penerimaan", () => {
+    const n = seedNetwork(now),
+      r = n.returns[70];
+    const updated = applyAction(
+      n,
+      { type: "receive", qr: ` ${r.qr} `, itemId: r.item.id },
+      now,
+    );
+    expect(updated.returns[70].status).toBe("diserahkan_di_titik");
+  });
 });
 describe("Audit akurasi ekonomi", () => {
+  it("S4 tanpa retur tidak mengaku mencatat insiden", () => {
+    const run = runScenario("S4", brands, p, {
+      ...o,
+      seed: 102,
+      weeks: 2,
+      multiplier: 0.05,
+    });
+    expect(run.result.count).toBe(0);
+    expect(run.messages).toEqual([
+      "Tidak ada retur pada simulasi ini, jadi insiden tidak dapat diuji.",
+    ]);
+  });
   it("pekerjaan datang siang tidak selesai seketika", () => {
     const start = Date.parse(at),
       work = scheduleWork(

@@ -48,13 +48,14 @@ export function applyAction(
       const b = n.brands.find((b) => b.id === order.brandId)!;
       if (now.getTime() - Date.parse(order.purchasedAt) > b.policy.days * DAY)
         throw Error("Pesanan melewati batas hari kebijakan retur.");
-      if (!order.items.includes(str(action.itemId)))
+      const itemId = str(action.itemId);
+      if (!order.items.includes(itemId))
         throw Error("Barang tidak ada pada pesanan.");
       if (
         n.returns.some(
           (r) =>
             r.orderId === order.id &&
-            r.item.id === action.itemId &&
+            r.item.id === itemId &&
             !["ditolak_merek", "qr_kedaluwarsa"].includes(r.status),
         )
       )
@@ -73,7 +74,7 @@ export function applyAction(
         qrExpiresAt: new Date(now.getTime() + 7 * DAY).toISOString(),
         qrUsed: false,
         item: {
-          id: str(action.itemId),
+          id: itemId,
           authorizationId: id,
           category: b.category,
           weight: b.weight,
@@ -122,9 +123,10 @@ export function applyAction(
       n.returns[index] = transition(r, "ditolak_merek", at);
       break;
     case "receive": {
-      const i = n.returns.findIndex((r) => r.qr === action.qr),
+      const qr = str(action.qr),
+        i = n.returns.findIndex((r) => r.qr === qr),
         r = n.returns[i];
-      const result = receive(r, str(action.qr), str(action.itemId), at);
+      const result = receive(r, qr, str(action.itemId), at);
       n.returns[i] = result;
       if (result.status === "tidak_sesuai")
         n.notices.unshift(

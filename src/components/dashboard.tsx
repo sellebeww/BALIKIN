@@ -65,7 +65,7 @@ export function Dashboard({
       <div className="metrics">
         <Metric
           title="Kepadatan asumsi"
-          value={`${volume} retur`}
+          value={`${num(volume)} retur`}
           detail="Per minggu · 5 merek aktif"
         />
         <Metric
@@ -78,7 +78,7 @@ export function Dashboard({
           value={density ? `${density} / minggu` : "Belum tercapai"}
           detail={
             density
-              ? `${Math.max(0, density - volume)} retur lagi dari asumsi saat ini`
+              ? `${num(Math.max(0, density - volume))} retur lagi dari asumsi saat ini`
               : "Tidak ditemukan hingga 1.000 retur"
           }
           tone="mint"
@@ -151,7 +151,10 @@ export function Dashboard({
           <div className="schedule-row">
             <Clock size={17} />
             <span>
-              Selasa & Jumat<strong>16.00 WIB · cut-off 12.00</strong>
+              Selasa & Jumat
+              <strong>
+                16.00 WIB · cut-off {n.parameters.cutoffHours} jam sebelumnya
+              </strong>
             </span>
           </div>
           <button className="text-link" onClick={() => navigate(4)}>
@@ -164,8 +167,8 @@ export function Dashboard({
           <div>
             <h2>Kesehatan ekonomi tiap merek</h2>
             <p>
-              Alokasi biaya tetap proporsional jumlah retur. Asumsi {volume}{" "}
-              retur/minggu.
+              Alokasi biaya tetap proporsional jumlah retur. Asumsi{" "}
+              {num(volume)} retur/minggu.
             </p>
           </div>
           <button className="text-link" onClick={() => navigate(1)}>
@@ -220,7 +223,7 @@ export function Dashboard({
                         saving !== null && saving > 0 ? "positive" : "negative"
                       }
                     >
-                      {saving !== null && saving > 0 ? "−" : "+"}
+                      {saving === null ? "" : saving > 0 ? "−" : "+"}
                       {money(saving === null ? null : Math.abs(saving))}
                     </td>
                     <td>

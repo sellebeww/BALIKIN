@@ -41,7 +41,7 @@ export function Brands({ n, act }: Props) {
           </div>
         </div>
         <form
-          key={brand + b.policy.days + b.policy.condition}
+          key={JSON.stringify([brand, b.policy, b.currentCost])}
           className="inline-form"
           onSubmit={(e) => {
             e.preventDefault();

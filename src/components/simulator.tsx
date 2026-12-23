@@ -187,8 +187,9 @@ export function Simulator({ n, act }: Props) {
     calculating = mcTask.busy;
   const activeBrands = n.brands.filter((b) => b.id !== run.options.leaveBrand),
     assessment = economicAssessment(s.costs, activeBrands);
-  const natural = Math.round(
-    activeBrands.reduce((sum, b) => sum + b.weeklyMean, 0),
+  const natural = Math.max(
+    1,
+    Math.round(activeBrands.reduce((sum, b) => sum + b.weeklyMean, 0)),
   );
   const before = useMemo(
     () =>
@@ -208,7 +209,11 @@ export function Simulator({ n, act }: Props) {
               projection(
                 b,
                 n.parameters,
-                Math.round(b.reduce((a, b) => a + b.weeklyMean, 0)),
+                Math.max(
+                  1,
+                  Math.round(b.reduce((a, b) => a + b.weeklyMean, 0)),
+                ),
+                options.schedules,
               ).perReturn ?? 0,
             ],
           };
@@ -229,6 +234,7 @@ export function Simulator({ n, act }: Props) {
             activeBrands,
             { ...n.parameters, wagePerMinute: x },
             natural,
+            options.schedules,
           ).perReturn ?? 0,
         ],
       }));

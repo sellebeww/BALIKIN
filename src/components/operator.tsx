@@ -19,7 +19,11 @@ export function Operator({ n, act }: Props) {
       sol_bersih: true,
       ritsleting_utuh: true,
     });
-  const r = n.returns.find((r) => r.id === selected);
+  const r = n.returns.find(
+    (r) =>
+      r.id === selected &&
+      ["diserahkan_di_titik", "ditahan"].includes(r.status),
+  );
   const fields = [
     "label_ada",
     "bekas_pakai",
@@ -166,14 +170,15 @@ export function Operator({ n, act }: Props) {
                   Eskalasi ke merek
                 </button>
               )}
-              {x.status === "diperiksa" && (
-                <button
-                  className="button small primary"
-                  onClick={() => act({ type: "queue", id: x.id })}
-                >
-                  Masuk antrean batch
-                </button>
-              )}
+              {x.status === "diperiksa" &&
+                x.inspection?.decision !== "tidak_sesuai" && (
+                  <button
+                    className="button small primary"
+                    onClick={() => act({ type: "queue", id: x.id })}
+                  >
+                    Masuk antrean batch
+                  </button>
+                )}
             </>
           )}
         </ReturnTable>

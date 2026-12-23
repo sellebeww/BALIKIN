@@ -21,6 +21,15 @@ async function mutation(
   await expect(page.locator(".content")).not.toHaveAttribute("inert", "");
   return response.json();
 }
+/** Ubah data yang dilihat halaman tanpa mengubah data server bersama. */
+async function patchNetwork(page: Page, patch: (n: Network) => void) {
+  await page.route("**/api/network", async (route) => {
+    const response = await route.fetch(),
+      n: Network = await response.json();
+    patch(n);
+    await route.fulfill({ response, json: n });
+  });
+}
 test("semua layar, query invalid, dan navigasi browser", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -186,6 +195,117 @@ test("evaluasi menerima volume pecahan tanpa crash", async ({ page }) => {
   await expect(page.locator(".comparison-card")).toHaveCount(3);
   expect(errors).toEqual([]);
 });
+test("volume evaluasi dapat diketik angka demi angka", async ({ page }) => {
+  await page.goto("/aplikasi?page=6");
+  const input = page.getByRole("spinbutton", {
+    name: "Retur / minggu",
+    exact: true,
+  });
+  await input.press("ControlOrMeta+a");
+  await input.pressSequentially("100");
+  await expect(input).toHaveValue("100");
+  await expect(page.getByText("Volume mingguan: 100 retur")).toBeVisible();
+  await input.fill("5000");
+  await input.blur();
+  await expect(input).toHaveValue("1000");
+});
+test("dasbor mengikuti cut-off tersimpan dan merapikan rerata pecahan", async ({
+  page,
+}) => {
+  await patchNetwork(page, (n) => {
+    n.parameters.cutoffHours = 6;
+    n.brands[0].weeklyMean = 12.3;
+  });
+  await page.goto("/aplikasi");
+  await expect(page.locator(".schedule-row")).toContainText(
+    "cut-off 6 jam sebelumnya",
+  );
+  const metrics = page.locator(".metrics").first();
+  await expect(metrics).toContainText("42,3 retur");
+  await expect(metrics).not.toContainText(/\d\.\d{4}/);
+});
+test("sensitivitas upah memakai jadwal yang dipilih", async ({ page }) => {
+  await page.goto("/aplikasi?page=5");
+  await page.getByLabel("Jadwal / minggu").selectOption("3");
+  await page.getByRole("button", { name: "Jalankan simulasi" }).click();
+  const cost = (x: number) =>
+    page
+      .locator(".chart-data tbody tr")
+      .filter({ has: page.locator("td:first-child", { hasText: `${x}` }) })
+      .first()
+      .locator("td")
+      .nth(1);
+  const expected = await cost(42).textContent();
+  await page.getByLabel("Dimensi sensitivitas").selectOption("wage");
+  await expect(cost(500)).toHaveText(expected!);
+});
+test("kebijakan merek memuat biaya terbaru setelah konflik versi", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/aplikasi?page=1");
+  const cost = page.getByLabel("Biaya saat ini / retur (Rp)");
+  await expect(cost).toHaveValue("28000");
+  const n: Network = await (await request.get("/api/network")).json(),
+    { id, policy } = n.brands[0];
+  const saved = await request.post("/api/network", {
+    data: {
+      version: n.version,
+      action: {
+        type: "policy",
+        id,
+        days: policy.days,
+        condition: policy.condition,
+        currentCost: 28500,
+      },
+    },
+  });
+  expect(saved.status()).toBe(200);
+  await page.getByRole("button", { name: "Simpan kebijakan" }).click();
+  await expect(page.locator(".notice[role=alert]")).toContainText("sesi lain");
+  await expect(cost).toHaveValue("28500");
+});
+test("barang berkeputusan tidak sesuai tidak ditawari antrean batch", async ({
+  page,
+}) => {
+  await patchNetwork(page, (n) => {
+    n.returns[0].status = "diperiksa";
+    n.returns[0].inspection!.decision = "tidak_sesuai";
+  });
+  await page.goto("/aplikasi?page=3");
+  await page.getByLabel("Cari retur").fill("RT-0001");
+  await expect(
+    page.getByRole("button", { name: "Tahan", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Masuk antrean batch" }),
+  ).toHaveCount(0);
+});
+test("formulir pemeriksaan tertutup setelah barang dieskalasi", async ({
+  page,
+  request,
+}) => {
+  let n: Network = await (await request.get("/api/network")).json();
+  const r = n.returns.find((r) => r.status === "qr_terbit")!;
+  for (const action of [
+    { type: "receive", qr: r.qr, itemId: r.item.id },
+    { type: "hold", id: r.id },
+  ]) {
+    const response = await request.post("/api/network", {
+      data: { version: n.version, action },
+    });
+    expect(response.status()).toBe(200);
+    n = await response.json();
+  }
+  await page.goto("/aplikasi?page=3");
+  await page.getByLabel("Cari retur").fill(r.id);
+  await page.getByRole("button", { name: "Periksa", exact: true }).click();
+  await expect(page.locator(".inspection-form")).toBeVisible();
+  await mutation(page, () =>
+    page.getByRole("button", { name: "Eskalasi ke merek" }).click(),
+  );
+  await expect(page.locator(".inspection-form")).toHaveCount(0);
+});
 test("tampilan ponsel tidak meluber dan menu dapat ditutup", async ({
   page,
 }, testInfo) => {
@@ -245,6 +365,14 @@ test("API memvalidasi payload, origin, ukuran, dan konflik versi", async ({
     (
       await request.post("/api/network", {
         headers: { origin: "https://wrong.invalid" },
+        data: body,
+      })
+    ).status(),
+  ).toBe(403);
+  expect(
+    (
+      await request.post("/api/network", {
+        headers: { origin: "null" },
         data: body,
       })
     ).status(),

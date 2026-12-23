@@ -36,8 +36,9 @@ export async function POST(request: Request) {
     if (
       request.headers.get("sec-fetch-site") === "cross-site" ||
       (origin &&
-        new URL(origin).host !==
-          (request.headers.get("host") ?? new URL(request.url).host))
+        (!URL.canParse(origin) ||
+          new URL(origin).host !==
+            (request.headers.get("host") ?? new URL(request.url).host)))
     )
       return response({ error: "Origin tidak diizinkan." }, 403);
     if (

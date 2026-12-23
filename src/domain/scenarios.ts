@@ -87,7 +87,9 @@ export function runScenario(
   }
   if (id === "S4")
     messages.push(
-      `Insiden pertama: ${result.records[0]?.id} → ${result.records[0]?.status}; nilai barang dicatat sebagai kerugian aktual.`,
+      result.count
+        ? `Insiden pertama: ${result.records[0].id} → ${result.records[0].status}; nilai barang dicatat sebagai kerugian aktual.`
+        : "Tidak ada retur pada simulasi ini, jadi insiden tidak dapat diuji.",
     );
   return { result, messages, options: o };
 }
